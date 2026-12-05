@@ -29,6 +29,9 @@ h2 small{font:500 12px/1 -apple-system,sans-serif;letter-spacing:.2em;text-trans
 h3{font-weight:600;font-size:18px;margin:44px 0 14px}
 .player{background:#000;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .player video{width:100%;display:block;aspect-ratio:1280/540;background:#000}
+.parts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.parts button{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.parts button span{color:var(--mut);margin-left:6px}.parts button.on{border-color:var(--acc);color:var(--acc)}.mut{color:var(--mut);font-size:13px;margin-left:6px}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
 .note{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:14px;color:#cfcac0}
 .note b{color:var(--fg)}
@@ -84,9 +87,10 @@ footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 0 60px;colo
 <section id="cut"><div class="wrap">
 <h2><small>Rough cut</small>The teaser, shot by shot in order</h2>
 <p class="lede">Every generated shot, cut in screenplay order at draft quality (FLUX 3 Video, 24 fps, compressed for the web). Captions show the scripted dialogue, narration and name-and-date supers; the narration, music, title cards and final grade come in post.</p>
-<div class="player"><video controls preload="metadata" playsinline poster="img/keyframes/S01.jpg"><source src="media/headway-roughcut.mp4" type="video/mp4"><track kind="captions" src="media/headway-roughcut.vtt" srclang="en" label="Script" default></video></div>
+<div class="player"><video id="v" controls preload="metadata" playsinline poster="img/keyframes/S01.jpg"></video></div>
+<div class="parts"><button data-p="0">Part 1 <span>0:00–0:48</span></button><button data-p="1">Part 2 <span>0:48–1:37</span></button><button data-p="2">Part 3 <span>1:37–2:24</span></button><span class="mut" id="pt"></span></div>
 <div class="notes">
-<div class="note"><b>Length 2:24, target 2:00.</b> Shots with dialogue run their whole line here; the cut will be tightened to the screenplay's timing.</div>
+<div class="note"><b>Length 2:24, target 2:00, in 3 parts that play on one after another.</b> Shots with dialogue run their whole line here; the cut will be tightened to the screenplay's timing.</div>
 <div class="note"><b>Sound is FLUX 3 Video's own.</b> The dialogue is spoken inside the clips, with lip sync. It's a first pass: 17 of the 20 lines came out with garbled words and are being re-rendered with revised prompts. The captions show the scripted lines.</div>
 <div class="note"><b>Composited locally.</b> In the two execution shots, the platform and the executioner were generated separately and combined: grade-matched, with contact shadows and wet-plank reflections, and match-moved to the camera.</div>
 </div>
@@ -130,7 +134,7 @@ footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 0 60px;colo
 
 <section id="process"><div class="wrap">
 <h2><small>Process</small>How it was made</h2>
-<p class="lede">For this project a small local studio was built: a no-code web interface to the FLUX API with a shared asset library (every image and clip saved with its prompt and settings). Assets are prompted, reviewed and iterated in the browser. Every pick is reviewed against the screenplay, period rules and common sense.</p>
+<p class="lede">For this project we built a small local studio: a no-code web interface to the FLUX API with a shared asset library (every image and clip saved with its prompt and settings). The director prompts and reviews in the browser; an AI assistant (Claude Code) runs the iteration rounds through the same library from the command line. Every pick was reviewed against the screenplay and the period rules.</p>
 <ol class="steps">
 <li><b>Style frames.</b> Three looks, each refined with targeted edits through two historical reviews.</li>
 <li><b>Cast.</b> Portraits from variations, reference sheets for the leads, ageing with Kontext.</li>
@@ -145,7 +149,7 @@ footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 0 60px;colo
 <tfoot><tr><td>Total</td><td>556</td><td>5,039</td></tr></tfoot></table></div>
 <div><h3>Models used</h3><table><thead><tr><th>Model and use</th><th>Generations</th></tr></thead><tbody><tr><td>FLUX 3 Image: stills, references, targeted edits</td><td>430</td></tr><tr><td>FLUX 3 Video: image-to-video, continue, speech</td><td>76</td></tr><tr><td>FLUX.1 Kontext [pro]: ageing Klaus, small face fixes</td><td>32</td></tr><tr><td>FLUX.2 [max]: moody light for style frames</td><td>14</td></tr><tr><td>FLUX.2 [pro]</td><td>3</td></tr><tr><td>FLUX.1 Kontext [max]</td><td>1</td></tr></tbody></table></div>
 </div>
-<h3>Learnings</h3>
+<h3>What we learned</h3>
 <ul class="learn">
 <li><b>Ships need a reference.</b> "Medieval ship" gives Viking longships. Attaching one approved cog image fixed every ship shot.</li>
 <li><b>Name the right thing, not the wrong one.</b> Writing "tight-fitting wool hose" works; writing "no trousers" tends to summon trousers.</li>
@@ -164,23 +168,40 @@ footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 0 60px;colo
 <tr><td>Dialogue retakes: 17 speaking shots with revised prompts (draft, with lip sync)</td><td>852</td></tr>
 <tr><td>Full HD finishing: upgrade all 47 clips to 1080p</td><td>5,640</td></tr>
 <tr><td>Re-rolls and fixes after review (about 10%)</td><td>650</td></tr>
-<tr><td>Solutions to unexpected problems</td><td>???</td></tr>
-</tbody><tfoot><tr><td>Total</td><td>roughly 7,142</td></tr></tfoot></table></div>
+</tbody><tfoot><tr><td>Total</td><td>7,142</td></tr></tfoot></table></div>
 <div class="note" style="align-self:start"><b>Already done without credits:</b> the animatic, an edit list (EDL) and shot list for the editor, local compositing for the execution shots, and an automatic on-device check that every new dialogue take says the scripted words.</div></div>
 </div></section>
 
 <footer><div class="wrap"><p>Made with FLUX by Black Forest Labs: FLUX 3 Image, FLUX 3 Video, FLUX.2 and FLUX.1 Kontext. Based on the novelette <i>Headway: A Baltic Comedy in Twelve Moves</i>.</p><p>Work in progress · 5 December 2026</p></div></footer>
 <div id="lb"><img alt=""></div>
 <script>
-const v = document.querySelector("video"), lb = document.getElementById("lb");
+const PARTS = [{"start": 0.0, "dur": 48.6, "src": "media/headway-roughcut-1.mp4", "vtt": "media/headway-roughcut-1.vtt"}, {"start": 48.6, "dur": 48.7, "src": "media/headway-roughcut-2.mp4", "vtt": "media/headway-roughcut-2.vtt"}, {"start": 97.3, "dur": 47.1, "src": "media/headway-roughcut-3.mp4", "vtt": "media/headway-roughcut-3.vtt"}];
+const v = document.getElementById("v"), lb = document.getElementById("lb");
+let cur = -1;
+// The rough cut comes in parts (each under the upload size limit); they play on one after another.
+function load(k, at, play) {
+  const go = () => { v.currentTime = at || 0; if (play) v.play().catch(() => {}); };
+  if (k !== cur) {
+    cur = k; v.querySelectorAll("track").forEach(t => t.remove());
+    v.src = PARTS[k].src;
+    const tr = document.createElement("track"); tr.kind = "captions"; tr.label = "Script"; tr.srclang = "en"; tr.src = PARTS[k].vtt; tr.default = true;
+    v.appendChild(tr); tr.addEventListener("load", () => { tr.track.mode = "showing"; });
+    v.addEventListener("loadedmetadata", go, { once: true });
+    document.querySelectorAll(".parts button").forEach((b, n) => b.classList.toggle("on", n === k));
+    document.getElementById("pt").textContent = PARTS.length > 1 ? "Part " + (k + 1) + " of " + PARTS.length + ", the next part plays on automatically" : "";
+  } else go();
+}
+v.addEventListener("ended", () => { if (cur < PARTS.length - 1) load(cur + 1, 0, true); });
+document.querySelectorAll(".parts button").forEach(b => b.addEventListener("click", () => load(+b.dataset.p, 0, true)));
+function seekAll(t) {
+  let k = PARTS.findIndex(p => t < p.start + p.dur - 0.01); if (k < 0) k = PARTS.length - 1;
+  load(k, t - PARTS[k].start + 0.01, true);
+}
 document.querySelectorAll(".shot").forEach(c => {
-  const go = () => {
-    const seek = () => { v.currentTime = parseFloat(c.dataset.t) + 0.01; v.play().catch(() => {}); };
-    document.getElementById("cut").scrollIntoView();
-    if (v.readyState >= 1) seek(); else { v.addEventListener("loadedmetadata", seek, { once: true }); v.load(); }
-  };
+  const go = () => { document.getElementById("cut").scrollIntoView(); seekAll(parseFloat(c.dataset.t)); };
   c.addEventListener("click", go); c.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
 });
+load(0, 0, false);
 document.querySelectorAll("img[data-full]").forEach(i => i.addEventListener("click", e => { e.stopPropagation(); lb.querySelector("img").src = i.dataset.full; lb.classList.add("on"); }));
 lb.addEventListener("click", () => lb.classList.remove("on"));
 document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("on"); });
